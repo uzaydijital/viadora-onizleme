@@ -1,0 +1,4 @@
+(async()=>{const asil=window.fetch.bind(window),ciz=async r=>{if(r.yonlendir){location.href=r.yonlendir;return}const t=await r.text();window.fetch=(a,o)=>{const u=typeof a==='string'?a:a.url||String(a);return VdMotor.bizim(u)?VdMotor.cevapla(new Request(typeof a==='object'&&a.url?a:new URL(u,location.href),o)).then(x=>x.yonlendir?VdMotor.cevapla(new Request(x.yonlendir)):x):asil(a,o)};
+document.open();document.write(t);document.close();
+document.addEventListener('submit',e=>{const f=e.target;if(e.defaultPrevented||(f.getAttribute('method')||'').toLowerCase()!=='post')return;e.preventDefault();const d=new FormData(f,e.submitter);VdMotor.cevapla(new Request(new URL(f.getAttribute('action'),location.href),{method:'POST',body:d})).then(ciz)})};
+await ciz(await VdMotor.cevapla(new Request(location.href)))})().catch(h=>{console.error(h);window.vdDur&&vdDur('Önizleme açılamadı. Sayfayı yenile ya da bağlantıyı Safari veya Chrome ile aç.')});
