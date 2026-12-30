@@ -141,7 +141,7 @@ const okKur = u => {
   const b = u.previousElementSibling; if (u._ok || !b?.matches('.bas')) return; u._ok = true;
   const k = document.createElement('div'); k.className = 'oklar'; const bag = $('.bag', b); if (bag) k.append(bag);
   const yap = (ad, y, d) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ikd'; x.setAttribute('aria-label', ad); x.innerHTML = `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; x.onclick = () => u.scrollBy({ left: y * u.clientWidth * .75, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); k.append(x); return x; };
-  const g = yap('Önceki ürünler', -1, 'M15 6l-6 6 6 6'), i = yap('Sonraki ürünler', 1, 'M9 6l6 6-6 6'); b.append(k);
+  const g = yap('Önceki ' + (u.dataset.seritAd || 'ürünler'), -1, 'M15 6l-6 6 6 6'), i = yap('Sonraki ' + (u.dataset.seritAd || 'ürünler'), 1, 'M9 6l6 6-6 6'); b.append(k);
   const bak = () => { const s = u.scrollWidth - u.clientWidth > 8; g.hidden = i.hidden = !s; g.disabled = u.scrollLeft < 8; i.disabled = u.scrollLeft + u.clientWidth > u.scrollWidth - 8; };
   u.addEventListener('scroll', bekle(bak, 80)); new ResizeObserver(bak).observe(u); bak();
 };
@@ -269,5 +269,23 @@ if (dan) {
   const kapaDan = () => { dan.hidden = true; dugme?.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('dan-acik'); try { sessionStorage.removeItem('viadora-dan-acik'); } catch { /* kapali */ } dugme?.focus(); };
   document.addEventListener('click', e => { const a = e.target.closest('[data-danisman-ac]'); if (a) { e.preventDefault(); if (a === dugme && !dan.hidden) kapaDan(); else acDan(a.dataset.soru); } if (e.target.closest('[data-danisman-kapat]')) kapaDan(); });
   dan.addEventListener('keydown', e => { if (e.key === 'Escape') kapaDan(); });
+}
+
+/* ---- instagram videolari ---- */
+{
+  const kapat = d => { $('[data-ugc-alan]', d).replaceChildren(); };
+  document.addEventListener('click', e => {
+    const k = e.target.closest('[data-ugc]');
+    if (k) {
+      const d = $('[data-ugc-pencere]', k.closest('.shopify-section')), a = $('[data-ugc-alan]', d), kod = k.dataset.ugc, git = $('[data-ugc-git]', d);
+      let v;
+      if (k.dataset.ugcVideo) { v = document.createElement('video'); Object.assign(v, { src: k.dataset.ugcVideo, controls: true, autoplay: true, playsInline: true }); }
+      else { v = document.createElement('iframe'); v.src = `https://www.instagram.com/reel/${encodeURIComponent(kod)}/embed/`; v.title = k.getAttribute('aria-label'); v.allow = 'autoplay; encrypted-media; fullscreen'; }
+      a.replaceChildren(v); const u = k.parentElement.querySelector('.ugc__u'); git.closest('p').hidden = !u; if (u) { git.href = u.href; git.textContent = $('b', u).textContent + ' · İncele'; }
+      if (!d._k) { d._k = true; d.addEventListener('close', () => kapat(d)); }
+      d.showModal(); return;
+    }
+    const p = e.target.closest('[data-ugc-pencere]'); if (p && (e.target === p || e.target.closest('[data-ugc-kapat]'))) p.close();
+  });
 }
 })();
